@@ -3,7 +3,7 @@ name:          traducir
 description:   Instrucciones para traducir textos de un idioma a otro
 ---
 
-# Cómo traducir un texto de unidioma a otro
+# Cómo traducir un texto de un idioma a otro
 
 Las traducciones las vas a realizar con **Amazon Translate**.
 NO TRADUZCAS DE MEMORIA!
