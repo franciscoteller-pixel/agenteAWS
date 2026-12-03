@@ -51,10 +51,10 @@ Recuerda que esa skill espera el texto en `/tmp/mensaje-enfado.txt`: escríbelo 
 3. Si has hecho el punto 2, incorpora la matrícula de la foto a `/tmp/caso/datos.json` con este comando:
 
 ```bash
-python3 -c "import json; d=json.load(open('/tmp/caso/datos.json')); m=open('/tmp/caso/matricula_foto.txt').read().strip(); print('TEXTO:', d.get('matricula'), '| FOTO:', m); d['matricula']=d.get('matricula') or (None if m=='null' else m); json.dump(d, open('/tmp/caso/datos.json','w'), ensure_ascii=False)"
+python3 -c "import json; d=json.load(open('/tmp/caso/datos.json')); m=open('/tmp/caso/matricula_foto.txt').read().strip(); print('TEXTO:', d.get('matricula'), '| FOTO:', m); d['matricula']=(None if m=='null' else m) or d.get('matricula'); json.dump(d, open('/tmp/caso/datos.json','w'), ensure_ascii=False)"
 ```
 
-   - La matrícula del texto manda: la de la foto solo se usa si `matricula` estaba a `null`.
+   - La matrícula de la foto manda: la del texto solo se conserva si la foto ha dado `null`.
    - Si las dos existen y son distintas, apunta la discrepancia en `errores` del informe (paso 8).
 
 ## Paso 5. Decide

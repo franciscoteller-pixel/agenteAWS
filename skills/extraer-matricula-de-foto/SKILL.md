@@ -55,8 +55,9 @@ Guarda el resultado en el fichero `/tmp/caso/matricula_foto.txt`, con tu herrami
 
 En cuanto el fichero esté guardado, continúa con el siguiente paso del caso SIN ESCRIBIR NADA MÁS.
 
-Si el texto del cliente (skill `extraer-datos-de-un-texto`) ya trae una matrícula y no coincide con la de la foto,
-NO decidas cuál es la buena: deja la del texto en `datos.json` y apunta la discrepancia en `errores` del informe.
+La matrícula de la foto tiene PRIORIDAD sobre la del texto del cliente (skill `extraer-datos-de-un-texto`).
+Si la foto da una matrícula fiable y la del texto es distinta, se usa la de la foto y se apunta la discrepancia
+en `errores` del informe. Si la foto da `null`, se conserva la del texto.
 
 ## Caso que se produzca un error al leer la foto
 
