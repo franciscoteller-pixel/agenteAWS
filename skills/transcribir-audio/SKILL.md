@@ -28,8 +28,9 @@ ni los partas en varias líneas), usando el cliente de aws que tienes instalado 
 Solo cambia `BUCKET` por el nombre de tu bucket (está en tus instrucciones).
 
 IMPORTANTE: Amazon Transcribe SOLO lee el audio desde S3 (`s3://BUCKET/entrada/ID/audio.mp3`).
-NO lo cambies por una ruta local (`file:///tmp/caso/audio.mp3`): fallaría. El audio ya está en S3,
-aunque también lo hayas descargado a `/tmp/caso`.
+El parámetro es `--media MediaFileUri=s3://...`. NUNCA uses `--media file://...` ni `fileb://...`, ni
+`--media-file-uri` (no existe): fallaría. El audio ya está en S3, aunque también lo hayas descargado a `/tmp/caso`.
+NO reescribas, NO "corrijas" y NO juntes los comandos: ejecútalos tal como están aquí.
 
 **Comando 1. Lanza la transcripción.** Debe devolver `IN_PROGRESS`:
 
@@ -42,10 +43,11 @@ Si este comando da error, PARA aquí y ve a «Caso que se produzca un error al t
 **Comando 2. Espera a que termine** (hasta 200 segundos). Debe devolver `ESTADO: COMPLETED`:
 
 ```bash
-JOB=$(cat /tmp/caso/job.txt); ESTADO=IN_PROGRESS; for i in $(seq 1 40); do ESTADO=$(aws transcribe get-transcription-job --region eu-west-1 --transcription-job-name "$JOB" --query TranscriptionJob.TranscriptionJobStatus --output text); if [ "$ESTADO" = COMPLETED ] || [ "$ESTADO" = FAILED ]; then break; fi; sleep 5; done; echo "ESTADO: $ESTADO"
+JOB=$(cat /tmp/caso/job.txt); ESTADO=IN_PROGRESS; for i in $(seq 1 40); do ESTADO=$(aws transcribe get-transcription-job --region eu-west-1 --transcription-job-name "$JOB" --query TranscriptionJob.TranscriptionJobStatus --output text) || { ESTADO=ERROR; break; }; if [ "$ESTADO" = COMPLETED ] || [ "$ESTADO" = FAILED ]; then break; fi; sleep 5; done; echo "ESTADO: $ESTADO"
 ```
 
-Si devuelve `ESTADO: IN_PROGRESS`, vuelve a ejecutarlo UNA vez más. Si devuelve `FAILED`, ve a «Caso que se produzca un error».
+Si devuelve `ESTADO: IN_PROGRESS`, vuelve a ejecutarlo UNA vez más. Si devuelve `FAILED` o `ERROR`, ve a «Caso que se produzca un error».
+No ejecutes el comando 3 si el estado no es `COMPLETED`.
 
 **Comando 3. Guarda el texto en `mensaje.txt` y el idioma en `idioma.txt`**, y borra el trabajo:
 
