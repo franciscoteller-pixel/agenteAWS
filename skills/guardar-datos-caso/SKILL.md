@@ -17,25 +17,19 @@ e `ID` por el identificador del caso.
 
 ```json
 {
-  "caso": "ID",
-  "telefono": "",
-  "idioma": "es",
-  "nombre": null,
-  "matricula": null,
-  "vehiculo": null,
-  "fecha_suceso": null,
-  "descripcion_suceso": null,
-  "descripcion_danos": null,
-  "enfado": "bajo",
-  "decision": "ACEPTAR",
+  "enfado": "",
+  "decision": "",
   "motivo": "",
   "errores": []
 }
 ```
 
-   - Los datos que no se conozcan valen `null`.
+   - `enfado`: `bajo`, `medio` o `alto` (el resultado del paso 3).
+   - `decision`: `ACEPTAR`, `PEDIR_INFORMACION` o `ESCALAR` (el resultado del paso 5).
+   - `motivo`: una frase que explique la decisión. NO puede estar vacío.
    - En `errores` apunta cualquier comando que haya fallado mientras atendías el caso.
-   - Los campos `caso` e `idioma` los rellena el comando: da igual lo que pongas.
+   - NO escribas aquí ningún dato del cliente. El comando copia solos `caso`, `telefono`, `idioma`
+     y los seis datos del parte desde `/tmp/caso/datos.json` y `/tmp/caso/meta.json`.
 
 2. El mensaje para el cliente, EN ESPAÑOL, tiene que estar en `/tmp/caso/respuesta_es.txt`.
    NO lo traduzcas tú: lo traduce el comando.
@@ -46,10 +40,15 @@ Ejecútalo TAL CUAL, sin cambiar nada. Él solo sabe el caso y el idioma del cli
 traduce la respuesta si hace falta, completa el informe y sube los dos ficheros.
 
 ```bash
-ID=$(cat /tmp/caso/id.txt); IDIOMA=$(cat /tmp/caso/idioma.txt); if [ "$IDIOMA" = es ]; then cp /tmp/caso/respuesta_es.txt /tmp/caso/respuesta.txt; else aws translate translate-text --region eu-west-1 --source-language-code es --target-language-code "$IDIOMA" --text file:///tmp/caso/respuesta_es.txt --query TranslatedText --output text > /tmp/caso/respuesta.txt; fi && python3 -c "import json; d=json.load(open('/tmp/caso/informe.json')); d['caso']=open('/tmp/caso/id.txt').read().strip(); d['idioma']=open('/tmp/caso/idioma.txt').read().strip(); json.dump(d, open('/tmp/caso/informe.json','w'), ensure_ascii=False, indent=1)" && aws s3 cp /tmp/caso/informe.json s3://BUCKET/salida/$ID/informe.json --region eu-west-1 && aws s3 cp /tmp/caso/respuesta.txt s3://BUCKET/salida/$ID/respuesta.txt --region eu-west-1 && echo "IDIOMA: $IDIOMA" && cat /tmp/caso/respuesta.txt
+ID=$(cat /tmp/caso/id.txt); IDIOMA=$(cat /tmp/caso/idioma.txt); if [ "$IDIOMA" = es ]; then cp /tmp/caso/respuesta_es.txt /tmp/caso/respuesta.txt; else aws translate translate-text --region eu-west-1 --source-language-code es --target-language-code "$IDIOMA" --text file:///tmp/caso/respuesta_es.txt --query TranslatedText --output text > /tmp/caso/respuesta.txt; fi && python3 -c "import json,sys; r='/tmp/caso/'; d=json.load(open(r+'informe.json')); x=json.load(open(r+'datos.json')); d.update({k:x.get(k) for k in ('nombre','matricula','vehiculo','fecha_suceso','descripcion_suceso','descripcion_danos')}); d['telefono']=json.load(open(r+'meta.json')).get('telefono'); d['caso']=open(r+'id.txt').read().strip(); d['idioma']=open(r+'idioma.txt').read().strip(); f=[k for k in ('matricula','fecha_suceso','descripcion_suceso','descripcion_danos') if not d.get(k)]; z=d.get('decision'); bad=d.get('enfado') not in ('bajo','medio','alto') or z not in ('ACEPTAR','PEDIR_INFORMACION','ESCALAR') or not d.get('motivo') or (z=='ACEPTAR' and f) or (z=='PEDIR_INFORMACION' and not f); sys.exit('INFORME INCOHERENTE. FALTAN: %s DECISION: %s ENFADO: %s MOTIVO: %s' % (f,z,d.get('enfado'),d.get('motivo'))) if bad else None; json.dump(d, open(r+'informe.json','w'), ensure_ascii=False, indent=1)" && aws s3 cp /tmp/caso/informe.json s3://BUCKET/salida/$ID/informe.json --region eu-west-1 && aws s3 cp /tmp/caso/respuesta.txt s3://BUCKET/salida/$ID/respuesta.txt --region eu-west-1 && echo "IDIOMA: $IDIOMA" && cat /tmp/caso/respuesta.txt
 ```
 
 Cambia solo `BUCKET` (las dos veces que aparece al final) por el nombre de tu bucket.
+
+Si el comando dice `INFORME INCOHERENTE`, NO subas nada: corrige `informe.json` según el mensaje
+(`decision`, `enfado` o `motivo`) y vuelve a ejecutarlo. `ACEPTAR` solo es válido si `FALTAN` está vacío;
+si falta algún dato, la decisión es `PEDIR_INFORMACION` (salvo `ESCALAR`).
+Si el comando da error por no encontrar `datos.json`, es que te has saltado el paso 4: vuelve a hacerlo.
 
 ## Salida del comando
 
