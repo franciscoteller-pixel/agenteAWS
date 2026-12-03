@@ -27,6 +27,10 @@ Son TRES comandos, uno detrás de otro. Ejecuta cada uno TAL CUAL, EN UNA SOLA L
 ni los partas en varias líneas), usando el cliente de aws que tienes instalado en tu entorno.
 Solo cambia `BUCKET` por el nombre de tu bucket (está en tus instrucciones).
 
+IMPORTANTE: Amazon Transcribe SOLO lee el audio desde S3 (`s3://BUCKET/entrada/ID/audio.mp3`).
+NO lo cambies por una ruta local (`file:///tmp/caso/audio.mp3`): fallaría. El audio ya está en S3,
+aunque también lo hayas descargado a `/tmp/caso`.
+
 **Comando 1. Lanza la transcripción.** Debe devolver `IN_PROGRESS`:
 
 ```bash
