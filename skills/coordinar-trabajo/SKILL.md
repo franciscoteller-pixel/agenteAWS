@@ -21,6 +21,15 @@ Si escribes texto antes, el caso se queda a medias y sin guardar.
 Usa la skill `obtener-datos-caso` con el identificador que te han pasado.
 Si falla, PARA y responde con el error.
 
+## Paso 1 bis. Si hay audio y no hay texto, transcríbelo
+
+Usa la skill `transcribir-audio`. Ella misma comprueba si existe `/tmp/caso/mensaje.txt`:
+si el cliente ya escribió texto, NO transcribe nada.
+
+Si después de este paso sigue sin existir `/tmp/caso/mensaje.txt` (no había ni texto ni audio, o la
+transcripción ha fallado), NO hagas los pasos 2 y 3: considera el enfado `medio`, deja los seis datos a `null`
+en `/tmp/caso/datos.json` (paso 4, punto 1) y sigue con el resto de pasos.
+
 ## Paso 2. Pasa el texto del cliente a español
 
 El texto del cliente está en `/tmp/caso/mensaje.txt`. La skill `traducir` lo espera en
@@ -32,7 +41,7 @@ cp /tmp/caso/mensaje.txt /tmp/mensaje.txt
 
 Después usa la skill `traducir` con destino `es`.
 
-El idioma del cliente ya lo ha detectado el paso 1 y está en `/tmp/caso/idioma.txt`.
+El idioma del cliente ya lo ha detectado el paso 1 (o el paso 1 bis, si venía en audio) y está en `/tmp/caso/idioma.txt`.
 Si es `es`, trabaja con el texto original.
 
 ## Paso 3. Mide el enfado

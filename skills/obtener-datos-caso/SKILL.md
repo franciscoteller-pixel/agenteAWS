@@ -42,7 +42,7 @@ mkdir -p /tmp/caso && rm -rf /tmp/caso/* /tmp/mensaje.txt /tmp/mensaje-enfado.tx
 3. Si entre los ficheros está `mensaje.txt`, léelo: es el texto del cliente.
 
 El comando borra antes todo lo del caso anterior: cada caso empieza de cero.
-También deja el idioma del cliente en `/tmp/caso/idioma.txt`. NO lo cambies.
+También deja el idioma del cliente en `/tmp/caso/idioma.txt`. NO lo cambies (solo la skill `transcribir-audio` puede actualizarlo, cuando el caso trae un audio).
 
 ## Salida del comando
 
