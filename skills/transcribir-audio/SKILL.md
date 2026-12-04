@@ -52,7 +52,7 @@ No ejecutes el comando 3 si el estado no es `COMPLETED`.
 **Comando 3. Guarda el texto en `mensaje.txt` y el idioma en `idioma.txt`**, y borra el trabajo:
 
 ```bash
-JOB=$(cat /tmp/caso/job.txt); URI=$(aws transcribe get-transcription-job --region eu-west-1 --transcription-job-name "$JOB" --query TranscriptionJob.Transcript.TranscriptFileUri --output text); IDI=$(aws transcribe get-transcription-job --region eu-west-1 --transcription-job-name "$JOB" --query TranscriptionJob.LanguageCode --output text); python3 -c "import sys,json,urllib.request; print(json.load(urllib.request.urlopen(sys.argv[1], timeout=30))['results']['transcripts'][0]['transcript'])" "$URI" > /tmp/caso/mensaje.txt; if [ -s /tmp/caso/mensaje.txt ]; then echo "${IDI%%-*}" | tr 'A-Z' 'a-z' > /tmp/caso/idioma.txt; else rm -f /tmp/caso/mensaje.txt; echo "TRANSCRIPCION VACIA"; fi; aws transcribe delete-transcription-job --region eu-west-1 --transcription-job-name "$JOB"; ls /tmp/caso; echo "IDIOMA DEL CLIENTE: $(cat /tmp/caso/idioma.txt)"; cat /tmp/caso/mensaje.txt
+JOB=$(cat /tmp/caso/job.txt); URI=$(aws transcribe get-transcription-job --region eu-west-1 --transcription-job-name "$JOB" --query TranscriptionJob.Transcript.TranscriptFileUri --output text); IDI=$(aws transcribe get-transcription-job --region eu-west-1 --transcription-job-name "$JOB" --query TranscriptionJob.LanguageCode --output text); python3 -c "import sys,json,urllib.request; print(json.load(urllib.request.urlopen(sys.argv[1], timeout=30))['results']['transcripts'][0]['transcript'])" "$URI" > /tmp/caso/mensaje.txt; if [ -s /tmp/caso/mensaje.txt ]; then echo "${IDI%%-*}" | tr 'A-Z' 'a-z' > /tmp/caso/idioma.txt; cp /tmp/caso/mensaje.txt /tmp/caso/transcripcion.txt; else rm -f /tmp/caso/mensaje.txt; echo "TRANSCRIPCION VACIA"; fi; aws transcribe delete-transcription-job --region eu-west-1 --transcription-job-name "$JOB"; ls /tmp/caso; echo "IDIOMA DEL CLIENTE: $(cat /tmp/caso/idioma.txt)"; cat /tmp/caso/mensaje.txt
 ```
 
 ## Salida de los comandos
@@ -63,6 +63,9 @@ JOB=$(cat /tmp/caso/job.txt); URI=$(aws transcribe get-transcription-job --regio
 
 El comando actualiza `/tmp/caso/idioma.txt` con el idioma que ha detectado Transcribe en el audio.
 Esta es la ÚNICA skill que puede cambiar ese fichero: sin audio ni texto, `obtener-datos-caso` lo deja en `es`.
+
+Además deja una copia de la transcripción en `/tmp/caso/transcripcion.txt`. La skill `guardar-datos-caso`
+la sube a `salida/ID/transcripcion.txt` junto al informe. NO la subas tú.
 
 ## Qué hacer con el resultado
 
